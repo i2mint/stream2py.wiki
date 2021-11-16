@@ -1,5 +1,10 @@
 
-# annotating streams
+# Indexing streams
+
+Here are a few builtin recipes for indexing streams/sequences.
+
+But don't forget to checkout [creek.tools.dynamically_index](https://github.com/i2mint/creek/blob/7ac68db18f07d86868a79b47e29956c5cb63520e/creek/tools.py#L126)
+
 
 ## with count indices
 
