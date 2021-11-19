@@ -1,4 +1,4 @@
-# Interface options in making a buffer reader
+# Interface options in making a stream reader
 
 ## A few proposals
 
@@ -44,3 +44,32 @@ The nested aggregator nicely separates the three roles and their parameters.
 The same parameter name (with different values) can be used in more than one role. 
 On the other hand, the flat aggregator allows one to share and align parameters, and only a few of the params are actually required, 
 allows for a sparse simple interface for most cases.
+
+
+## More proposals
+
+Lets take this as the point of departure:
+
+```python
+stream_reader = SourceReader(**s).stream_buffer(**b).mk_reader(**r)
+```
+
+We want to make a `StreamReader` that gives us the chain automatically with default (smart or not) `b` and `r` params, 
+but with a means to specify these if and when needed.
+
+We could do the flat version:
+
+```python
+stream_reader = StreamReader(**s, **b, **r)
+
+
+Or more like this this:
+
+```python
+dflt_stream_reader = StreamReader(**s)  # .stream_buffer(**b).mk_reader(**r) done automatically with defaults
+stream_reader_with_custom_reader = StreamReader(**s).mk_reader(**r)  # .stream_buffer(**b) done automatically with defaults
+stream_reader_with_custom_buffer = StreamReader(**s).stream_buffer(**b)  # .mk_reader(**r) done automatically with defaults
+stream_reader_with_all_customs = StreamReader(**s).stream_buffer(**b).mk_reader(**r)
+```
+
+A problem to keep an eye on with the above is that we want multiple readers to share the same source and buffer.
