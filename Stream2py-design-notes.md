@@ -61,7 +61,7 @@ We could do the flat version:
 
 ```python
 stream_reader = StreamReader(**s, **b, **r)
-
+```
 
 Or more like this this:
 
