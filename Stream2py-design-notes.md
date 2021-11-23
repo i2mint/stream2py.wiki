@@ -1,10 +1,56 @@
 # Indexing infinite sequences
 
+This has to do with how to implement a buffer reader's range (slicing) function 
+that takes care of "interval queries" on the data.
+
+```python
+buff[bt:tt] -> items_for_bt_tt_interval
+```
+
+Currently, the `source_reader` defines the key and this key is used by the buffer reader. 
+We propose to move the concern of the key to the buffer reader instead.
+
+The proposed architecture for this is
+* Buffer writes are coupled with incrementing a `number_of_items_inserted` counter
+* Buffer reads use, by default, absolute indices which are mapped to the buffer's index via `number_of_items_inserted`
+* Any other indexing that is needed by (buffer) readers is achieved by converting the desired external index to the internal buffer's (absolute) index
+
+This architecture was implemented in the [`IndexedBuffer`](https://github.com/i2mint/creek/blob/85864f5fae2a355defef3c16adbf8b429904bbd8/creek/infinite_sequence.py#L278) 
+class of `creek.infinite_sequence`.
+
+A `BufferReader` object would have a `key_trans` attribute that specifies how to transform the readers key to 
+the actual absolute base key, which is then translated to the physical buffer's key to actual get the data. 
+
+By default `key_trans` would be the identity, but any function could be specified 
+(though it should be monotonous to get non-degenerate behavior). 
+
+This `key_trans` could be formulaic (such as a linear/affine transformation), 
+but may need to be more complex in some other situations. 
+ 
+For example, consider the case where the data itself contains the index.
+No formula can solve our index mapping in this case.
+It needs to be explicit. 
+
+Since data in the buffer is ordered, one fall back method for explicit index mapping, would be to use
+[sorted lists bisect search](https://docs.python.org/3/library/bisect.html#searching-sorted-lists) 
+to find items matching a `bt:tt` query. This achieves `O(log(n))` performance, which may be sufficient in many cases.
+
+One can achieve `O(1)` query time performance by maintaining an explicit mapping. 
+This mapping would be coupled with the `key_trans` function and used 
+(possibly shared, through the sharing of the `key_trans` function) 
+by any readers that need to work in that index.
+
+
 ## To test
 
 ### Test that reads are consistent when the buffer advances due to new writes
   
 Same query key to a buffer that changed.
+
+### indexes transformed by monotonous function
+
+### ledger-based index mapping (maintained and applied)
+
 
 
 # Interface options in making a stream reader
