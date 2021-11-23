@@ -7,7 +7,8 @@ that takes care of "interval queries" on the data.
 buff[bt:tt] -> items_for_bt_tt_interval
 ```
 
-Currently, the `source_reader` defines the key and this key is used by the buffer reader. 
+Currently, the `source_reader` defines the `key` function that defines the index (order and reference) 
+and this key is used by the buffer reader. 
 We propose to move the concern of the key to the buffer reader instead.
 
 The proposed architecture for this is
