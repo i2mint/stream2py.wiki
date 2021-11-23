@@ -1,3 +1,12 @@
+# Indexing infinite sequences
+
+## To test
+
+### Test that reads are consistent when the buffer advances due to new writes
+  
+Same query key to a buffer that changed.
+
+
 # Interface options in making a stream reader
 
 ## A few proposals
