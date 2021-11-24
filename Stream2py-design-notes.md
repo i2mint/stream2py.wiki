@@ -55,12 +55,57 @@ Same query key to a buffer that changed.
 ### ledger-based index mapping (maintained and applied)
 
 
-# Slicing Intervals
+## Multi-stream slicing
+
+## The problem in a nutshell: Slicing intervals
+
+**Problem A**: Given a `stream` of `(dbt, d)` items ordered by `dbt`, `s = Sliceable(stream)` is such that `s[qbt:qtt]` gives us the items that intersect with `(qbt, qtt)` interval. Intersection is a configurable concept. 
+
+**Problem B**: Like problem A, but we have `((dbt, dtt), d)` items. Intersection is a bit more clear here, but still configurable. 
+
+Problem A solves itself by computing `((dbt, dtt), d)` from `(dbt, d)`, and solving Problem B. 
+
+## More details
+
+Often the items of a stream relate to an interval of time. 
+Even if we have a single timestamp, the data that is timestamp implicitly or explicitly relates to 
+an interval around that timestamp. 
+There is no really instantaneous phenomenon. 
+
+In the face of that, when we say "give me the data that happened between `bt` and `tt`), 
+what do we mean?
+Often we'll take take the timestamp at face value (the instantaneous assumptions) and pick items up if they're 
+timestamps `ts` are such that `bt <= ts < tt` for instance. 
+In many situations this may be good enough. 
+In some, it may not.
+In all cases, you are making an assumption (whether you know it or not) about the underlying interval that 
+`ts` represents. 
+
+Maybe `ts` represents the beginning of some event. In that case, if the `duration` of the event is large enough, 
+it may make more sense to define containment as `(bt <= ts) & (ts - duration < tt)`. 
+Perhaps `ts` represents the end of some even (you'll note that more often than not, it does since events 
+are often timestamped when the data is read, therefore once the event has effectively ended), 
+in which case you should use `(bt <= ts - duration) & (ts < tt)` instead. 
+
+In other cases, the stream items will be explicitly timestamped with `(bt, tt)` intervals. 
+
+In other words, if we want to manage interval queries and multi-stream time alignment correctly, 
+we had better have a setup that accommodates for interval-timestamped stream items.
+
+## Solution design idea
+
+```
+source -> timestamped_segments -> intersect_with_slice_query -> aggregate -> output
+```
+
+`timestamped_segments` are streams of `(bt, tt, segment)` (or `(bt, segment)`, or just `segment`, with a way get to the normalized form from there). We assume that the stream items are index-sorted already.
 
 
 <img src="https://user-images.githubusercontent.com/1906276/133861966-9a1a7bc0-ebcc-49af-b584-a5c012739439.jpg" alt="interval_query_--_ordered,_non-overlapping" width="700">
 
-## Multi-stream slicing
+
+
+## Other problems
 
 ### A common index
 
