@@ -1,3 +1,5 @@
+See also [creek design notes](https://github.com/i2mint/creek/wiki/Creek:-Design-notes)
+
 # Indexing infinite sequences
 
 This has to do with how to implement a buffer reader's range (slicing) function 
@@ -53,6 +55,45 @@ Same query key to a buffer that changed.
 ### ledger-based index mapping (maintained and applied)
 
 
+# Slicing Intervals
+
+
+<img src="https://user-images.githubusercontent.com/1906276/133861966-9a1a7bc0-ebcc-49af-b584-a5c012739439.jpg" alt="interval_query_--_ordered,_non-overlapping" width="700">
+
+## Multi-stream slicing
+
+### A common index
+
+One detail to settle on is what index will be used. 
+There's multiple indices (one per stream) but only one query index. 
+Therefore we need the `key_trans` of each of the stream reader to have get us from 
+the query index to the index of the stream's buffer.
+
+### Flattening
+
+In many situations all we require is to accommodate a sorted stream of interval queries. 
+For example, we're "slicing time" into intervals of 2s and asking for the data for each one of these intervals. 
+
+For this, [`MergedStreams`](https://github.com/i2mint/creek/blob/677857152ec85ce3e857ddb490a182feaec6bff1/creek/multi_streams.py#L15) will be of use. 
+It creates an iterable of `(stream_id, stream_item)` pairs from a stream Mapping,
+that is, `{stream_id: stream, ...}`.
+
+```python
+    >>> streams_map = {
+    ...     'hello': [(2, 'two'), (3, 'three'), (5, 'five')],
+    ...     'world': [(0, 'zero'), (1, 'one'), (3, 'three'), (6, 'six')]
+    ... }
+    >>> streams_items = MergedStreams(streams_map)
+    >>> it = iter(streams_items)
+    >>> list(it)  # doctest: +NORMALIZE_WHITESPACE
+    [('world', (0, 'zero')),
+     ('world', (1, 'one')),
+     ('hello', (2, 'two')),
+     ('hello', (3, 'three')),
+     ('world', (3, 'three')),
+     ('hello', (5, 'five')),
+     ('world', (6, 'six'))]
+```
 
 # Interface options in making a stream reader
 
