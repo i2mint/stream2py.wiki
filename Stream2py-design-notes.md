@@ -215,3 +215,14 @@ stream_reader_with_all_customs = StreamReader(**s).stream_buffer(**b).mk_reader(
 ```
 
 A problem to keep an eye on with the above is that we want multiple readers to share the same source and buffer.
+
+### Misc thoughts
+
+```python
+source = PyAudioSource(**s).buffer_cfg(**b)
+source.start()
+# source can be used as reader
+# source can create another reader
+reader = source.fork()
+source.stop()
+```
