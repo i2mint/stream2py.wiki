@@ -5,22 +5,33 @@ See also [creek design notes](https://github.com/i2mint/creek/wiki/Creek:-Design
 ## Multireader context management
 
 ```python
+from typing import Iterator, Callable
+
+CursorFunc = Callable
+# example of a CursorFunc: iter([1,2,3]).__next__
+
 src = Source(**s)
 reader1 = src.mk_reader()
 reader2 = src.mk_reader()
+
+assert isinstance(reader1, Iterator)
+assert isinstance(reader2, Iterator)
+assert isinstance(reader1, CursorFunc)
+assert isinstance(reader2, CursorFunc)
 
 assert not src.is_started  # or like io: .closed
 
 with reader1:
     assert src.is_started
-    next(reader1)
-    reader1[1:4]
+    reader1  # it's a cursor func
+    next(reader1)  # it's an iterator
+    reader1[1:4]  # it's sliceable!  (default is "absolute" buffer index (see creek: Buffer
     reader2.enter()
     next(reader2)
 
 assert src.is_started
 reader2.exit()
-assert not src.is_started 
+assert not src.is_started
 ```
 
 # Indexing infinite sequences
