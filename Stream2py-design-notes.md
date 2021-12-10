@@ -14,7 +14,7 @@ assert not src.is_started  # or like io: .closed
 with reader1:
     assert src.is_started
     next(reader1)
-    reader1[bt:tt]
+    reader1[1:4]
     reader2.enter()
     next(reader2)
 
