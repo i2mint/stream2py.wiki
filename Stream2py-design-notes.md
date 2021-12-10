@@ -1,5 +1,28 @@
 See also [creek design notes](https://github.com/i2mint/creek/wiki/Creek:-Design-notes)
 
+# Misc
+
+## Multireader context management
+
+```python
+src = Source(**s)
+reader1 = src.mk_reader()
+reader2 = src.mk_reader()
+
+assert not src.is_started  # or like io: .closed
+
+with reader1:
+    assert src.is_started
+    next(reader1)
+    reader1[bt:tt]
+    reader2.enter()
+    next(reader2)
+
+assert src.is_started
+reader2.exit()
+assert not src.is_started 
+```
+
 # Indexing infinite sequences
 
 This has to do with how to implement a buffer reader's range (slicing) function 
