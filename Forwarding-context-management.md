@@ -1,4 +1,29 @@
+# Context
+
 For context, the problem, and desired solution was originally discussed in [this issue](https://github.com/i2mint/stream2py/issues/18).
+
+Know before going further, that the core of the solution is just:
+
+```python
+class ContextualizeCall:
+    def __init__(self, func, enter_func, exit_func):
+        self.func, self.enter_func, self.exit_func = func, enter_func, exit_func
+        # wrapping self with attributes of func (signature, name, etc.)
+        wraps(func)(self)
+        
+    def __call__(self, *args, **kwargs):
+        return self.func(*args, **kwargs)
+        
+    def __enter__(self):
+        return self.enter_func(self.func)
+    
+    def __exit__(self, *exception_info):
+        return self.exit_func(self.func, *exception_info)
+```
+
+The rest of the code is just to make it more production-ready (validation, etc.)
+
+# Situation
 
 Let's make a toy "streamer" that has all it needs: 
 - A `read` method that will yield items if and only if, the streamer was "turned on" (and raise error if not)
